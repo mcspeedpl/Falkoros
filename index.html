@@ -23,7 +23,7 @@ button.on{background:linear-gradient(#ffe08a,#d9a63f);text-shadow:none}
 canvas{border:3px solid #8f7a45;box-shadow:0 8px 24px #0009}
 </style></head><body><main>
 <h1>Falkoria</h1><div id="goal"></div><div class="row" id="res"></div>
-<canvas id="c" width="1440" height="1000"></canvas><div id="info"></div><div id="msg">Przydziel ludziom pracę. Zbierz 25 drewna i 8 kamienia na Centrum.</div>
+<canvas id="c" width="1440" height="1000"></canvas><div class="row" style="grid-template-columns:1fr 1fr 1fr"><button id="zout">➖ Oddal</button><button id="zreset">Widok startowy</button><button id="zin">➕ Przybliż</button></div><div id="info"></div><div id="msg">Przydziel ludziom pracę. Zbierz 25 drewna i 8 kamienia na Centrum.</div>
 <b>Budowa</b><div class="row" id="cats"></div><div class="row" id="build"></div><div id="idle"></div><div id="jobs"></div><details id="fam" class="chip" style="text-align:left;margin-top:6px"><summary>👨‍👩‍👧 Rodzina i mieszkańcy</summary><div id="fl"></div></details>
 <div class="row"><button id="rec">Przyjmij osadnika<br>5 jedz. 3 drew.</button><button id="pause">Pauza</button><button id="spd">Tempo ×1</button><button id="reset">Nowa gra</button></div>
 </main><script>
@@ -174,5 +174,8 @@ c.onpointerup=e=>{const q=at(e);pts.delete(e.pointerId);if(moved)return;const x=
 if(pick==='del'){const hit=o=>{const p=iso(o.x,o.y);return Math.hypot(x-p.x,y-p.y+12)<26};let i=S.b.findIndex(hit);if(i>=0){if(doomed!==S.b[i]){doomed=S.b[i];return say('Dotknij jeszcze raz, aby zburzyć: '+B[doomed.k][0])}S.b.splice(i,1);for(const w of S.w){if(w.home===i)w.home=-1;else if(w.home>i)w.home--}ensureHomes();sel=-1;say('Budynek zburzony.')}else if((i=S.nodes.findIndex(hit))>=0){S.seeds.push({k:S.nodes[i].k,t:600});S.nodes.splice(i,1);say('Usunięto.')}else if((i=S.roads.indexOf(tx+','+ty))>=0)S.roads.splice(i,1);save();ui();return}
 if(tx<0||ty<0||tx>=N||ty>=N||!free(tx,ty))return say('To miejsce jest zajęte.');if(pick==='road'){if(!S.stone)return say('Brak kamienia.');S.stone--;S.roads.push(tx+','+ty);save();ui();return}const[name,w,s,d=0]=B[pick];if(S.wood<w||S.stone<s||S.planks<d)return say('Za mało surowców.');S.wood-=w;S.stone-=s;S.planks-=d;S.b.push({k:pick,x:tx,y:ty,p:0});pick=null;say(name+': plac budowy gotowy. Przydziel budowniczego.');save();ui()};
 c.onpointercancel=e=>pts.delete(e.pointerId);
+const zoomAt=(mx,my,f)=>{const z=Math.max(.4,Math.min(3,view.z*f));view.x=mx-(mx-view.x)*z/view.z;view.y=my-(my-view.y)*z/view.z;view.z=z};
+c.addEventListener('wheel',e=>{e.preventDefault();const q=at(e);zoomAt(q.x,q.y,e.deltaY<0?1.12:1/1.12)},{passive:false});
+$('zin').onclick=()=>zoomAt(360,250,1.25);$('zout').onclick=()=>zoomAt(360,250,1/1.25);$('zreset').onclick=()=>view={z:.53,x:169,y:0};
 S=load();if(!S.fam){S.w=[...family(),...S.w.filter(w=>w.name!=='Aldric'&&w.name!=='Mira').map((w,i)=>({...person(i),...w,g:i%2?'k':'m'}))];S.fam=1}S.roads??=[];S.seeds??=[];ui();let ticks=0;setInterval(()=>{frame+=.33;if(++ticks%6===0&&!paused){for(let i=0;i<speed;i++)step();ui()}draw()},33);
 </script></body></html>
